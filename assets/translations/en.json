@@ -1,0 +1,52 @@
+{
+  "app": {
+    "title": "Notice 101"
+  },
+  "notices": {
+    "title": "Notices",
+    "markAllRead": "Mark all read",
+    "new": "New",
+    "attachment": "Attachment",
+    "switchLanguage": "Switch language"
+  },
+  "filters": {
+    "all": "All",
+    "unread": "Unread",
+    "exams": "Exams",
+    "classes": "Classes",
+    "general": "General"
+  },
+  "category": {
+    "exams": "Exams",
+    "classes": "Classes",
+    "general": "General"
+  },
+  "empty": {
+    "title": "No notices yet",
+    "body": "New notices from your school show up here",
+    "caughtUpTitle": "You're all caught up",
+    "caughtUpBody": "There are no unread notices right now.",
+    "categoryTitle": "Nothing here",
+    "categoryBody": "There are no notices in this category."
+  },
+  "error": {
+    "title": "Couldn't load notices",
+    "body": "Check your connection and try again.",
+    "retry": "Retry"
+  },
+  "save": {
+    "markFailed": "Couldn't mark as read",
+    "markAllFailed": "Couldn't mark all as read",
+    "retry": "Retry"
+  },
+  "debug": {
+    "title": "Debug tools",
+    "failNextLoad": "Fail next load",
+    "failNextSave": "Fail next save",
+    "emptyList": "Return an empty list",
+    "done": "Done"
+  },
+  "common": {
+    "loading": "Loading"
+  }
+}
