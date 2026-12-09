@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/app/theme/app_colors.dart';
 import 'package:notice_101/app/theme/app_spacing.dart';
 
 class EmptyScreen extends StatelessWidget {
-  const EmptyScreen({super.key,
+  const EmptyScreen({
+    super.key,
     required this.title,
     required this.body,
     required this.icon,
@@ -28,11 +29,7 @@ class EmptyScreen extends StatelessWidget {
                   CircleAvatar(
                     radius: 50,
                     backgroundColor: AppColors.primary.withAlpha(20),
-                    child: Icon(
-                      icon,
-                      size: 35,
-                      color: AppColors.greyColor,
-                    ),
+                    child: Icon(icon, size: 35, color: AppColors.greyColor),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
@@ -44,12 +41,8 @@ class EmptyScreen extends StatelessWidget {
                   Text(
                     body,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(
-                      color: AppColors.subTitle,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: AppColors.subTitle),
                   ),
                 ],
               ),

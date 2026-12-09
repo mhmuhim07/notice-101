@@ -12,13 +12,10 @@ Future<void> main() async {
 
   runApp(
     EasyLocalization(
-      supportedLocales: const[Locale('en'), Locale('bn')],
+      supportedLocales: const [Locale('en'), Locale('bn')],
       path: 'assets/translations',
       fallbackLocale: const Locale('en'),
-      child: ProviderScope(
-        overrides: overrides,
-        child: const Notice101App(),
-      ),
-    )
+      child: ProviderScope(overrides: overrides, child: const Notice101App()),
+    ),
   );
 }

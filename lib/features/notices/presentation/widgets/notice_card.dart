@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/app/helper/open_link.dart';
 import 'package:notice_101/app/theme/app_colors.dart';
 
@@ -60,20 +60,30 @@ class NoticeCard extends StatelessWidget {
                         Text(
                           title,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: notice.isRead ? FontWeight.w700 : FontWeight.w700,
-                            color: notice.isRead ? AppColors.titleColor : AppColors.titleColor2,
+                            fontWeight: notice.isRead
+                                ? FontWeight.w700
+                                : FontWeight.w700,
+                            color: notice.isRead
+                                ? AppColors.titleColor
+                                : AppColors.titleColor2,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           '${notice.publishedAt.substring(0, 5)} · $category',
-                          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.subTitle),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.subTitle,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   if (saving)
-                    const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   else if (!notice.isRead)
                     Text(
                       'New',
@@ -88,15 +98,22 @@ class NoticeCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 Divider(color: theme.colorScheme.outlineVariant),
                 const SizedBox(height: AppSpacing.sm),
-                Text(body, style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.bodyColor
-                )),
+                Text(
+                  body,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.bodyColor,
+                  ),
+                ),
                 if (notice.link != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   GestureDetector(
-                    onTap: ()=> openLink(notice.link),
+                    onTap: () => openLink(notice.link),
                     child: Chip(
-                      avatar: const Icon(Icons.attach_file, size: 16,color: AppColors.primary,),
+                      avatar: const Icon(
+                        Icons.attach_file,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
                       label: Text('notices.attachment'.tr()),
                       visualDensity: VisualDensity.compact,
                     ),

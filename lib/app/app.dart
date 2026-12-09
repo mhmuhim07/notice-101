@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 

@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:notice_101/app/theme/app_colors.dart';
 import 'package:notice_101/app/theme/app_spacing.dart';
@@ -10,8 +10,6 @@ import 'package:notice_101/features/notices/presentation/widgets/empty_screen.da
 import 'package:notice_101/features/notices/presentation/widgets/error_screen.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notice_card.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notice_skeleton.dart';
-
-
 
 enum NoticeFilter { all, unread, exams, classes, general }
 
@@ -67,20 +65,18 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
             _buildFilters(unreadCount),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: () => ref
-                    .read(noticeProvider.notifier)
-                    .fetchNotices(),
+                onRefresh: () =>
+                    ref.read(noticeProvider.notifier).fetchNotices(),
                 child: uiState.when(
                   loading: () => ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(AppSpacing.md),
                     itemCount: 5,
                     separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.sm),
                     itemBuilder: (_, _) => const NoticeSkeleton(),
                   ),
-                  success: (notices, _, _) =>
-                      _buildNoticeList(notices),
+                  success: (notices, _, _) => _buildNoticeList(notices),
                   empty: () => EmptyScreen(
                     icon: Icons.campaign_outlined,
                     title: 'empty.title'.tr(),
@@ -88,13 +84,10 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                   ),
                   error: (message) => ErrorScreen(
                     title: 'error.title'.tr(),
-                    body: message.isNotEmpty
-                        ? message
-                        : 'error.body'.tr(),
+                    body: message.isNotEmpty ? message : 'error.body'.tr(),
                     actionLabel: 'error.retry'.tr(),
-                    onAction: () => ref
-                        .read(noticeProvider.notifier)
-                        .fetchNotices(),
+                    onAction: () =>
+                        ref.read(noticeProvider.notifier).fetchNotices(),
                   ),
                 ),
               ),
@@ -121,7 +114,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
       (NoticeFilter.classes, 'filters.classes'.tr()),
       (NoticeFilter.general, 'filters.general'.tr()),
     ];
-    bool isSelected (filter)=> _filter == filter;
+    bool isSelected(filter) => _filter == filter;
     return SizedBox(
       height: 58,
       child: ListView.separated(
@@ -131,18 +124,17 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
         ),
         scrollDirection: Axis.horizontal,
         itemCount: filters.length,
-        separatorBuilder: (_,_) =>
-        const SizedBox(width: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
           final (filter, label) = filters[index];
 
           return ChoiceChip(
             label: Text(label),
             labelStyle: TextStyle(
-              color: isSelected(filter) ? Colors.white : Colors.grey
+              color: isSelected(filter) ? Colors.white : Colors.grey,
             ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20)
+              borderRadius: BorderRadius.circular(20),
             ),
             showCheckmark: false,
             selected: _filter == filter,
@@ -195,8 +187,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
         AppSpacing.xl,
       ),
       itemCount: filtered.length,
-      separatorBuilder: (_, _) =>
-      const SizedBox(height: AppSpacing.sm),
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, index) {
         final notice = filtered[index];
 
@@ -226,8 +217,6 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
   }
 
   Future<void> _markAllRead() async {
-    await ref
-        .read(noticeProvider.notifier)
-        .markAllAsRead();
+    await ref.read(noticeProvider.notifier).markAllAsRead();
   }
 }

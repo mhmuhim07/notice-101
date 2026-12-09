@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/app/theme/app_colors.dart';
 import 'package:notice_101/app/theme/app_spacing.dart';
 
 class ErrorScreen extends StatelessWidget {
-  const ErrorScreen({super.key,
+  const ErrorScreen({
+    super.key,
     required this.title,
     required this.body,
     this.actionLabel,
@@ -46,12 +47,8 @@ class ErrorScreen extends StatelessWidget {
                   Text(
                     body,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(
-                      color: AppColors.subTitle,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: AppColors.subTitle),
                   ),
                   if (onAction != null) ...[
                     const SizedBox(height: AppSpacing.md),

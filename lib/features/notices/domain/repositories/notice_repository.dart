@@ -1,8 +1,5 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-
 
 abstract interface class NoticeRepository {
   Future<List<Notice>> getNotices();
@@ -15,5 +12,7 @@ abstract interface class NoticeRepository {
 
 @Riverpod(keepAlive: true)
 NoticeRepository noticeRepository(Ref ref) {
-  throw UnimplementedError('noticeRepositoryProvider must be overridden in bootstrap.');
+  throw UnimplementedError(
+    'noticeRepositoryProvider must be overridden in bootstrap.',
+  );
 }

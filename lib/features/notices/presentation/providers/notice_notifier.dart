@@ -1,9 +1,9 @@
-
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:notice_101/features/notices/domain/providers/notice_repository_provider.dart';
+
 import 'notice_ui_state.dart';
 
 part 'notice_notifier.g.dart';
@@ -42,7 +42,7 @@ class NoticeNotifier extends _$NoticeNotifier {
     final currentState = state;
 
     final notices = currentState.maybeWhen(
-      success: (notices, _, __) => notices,
+      success: (notices, _, _) => notices,
       orElse: () => null,
     );
 
@@ -68,7 +68,7 @@ class NoticeNotifier extends _$NoticeNotifier {
 
   Future<void> markAllAsRead() async {
     final notices = state.maybeWhen(
-      success: (notices, _, __) => notices,
+      success: (notices, _, _) => notices,
       orElse: () => null,
     );
 
@@ -88,10 +88,7 @@ class NoticeNotifier extends _$NoticeNotifier {
     }
   }
 
-  void _updateSuccessState(
-      List<Notice> notices, {
-        bool isSaving = false,
-      }) {
+  void _updateSuccessState(List<Notice> notices, {bool isSaving = false}) {
     state = NoticeUiState.success(
       notices: notices,
       unreadCount: notices.where((notice) => !notice.isRead).length,

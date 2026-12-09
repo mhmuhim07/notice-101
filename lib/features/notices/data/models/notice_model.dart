@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
 
-
 part 'notice_model.freezed.dart';
 part 'notice_model.g.dart';
 

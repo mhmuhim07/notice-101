@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:notice_101/app/helper/notice_local_storage.dart';
 import 'package:notice_101/features/notices/data/models/notice_model.dart';
 
-
 class MockNoticeDataSource {
   MockNoticeDataSource({required this.localStorage});
 
@@ -37,7 +36,10 @@ class MockNoticeDataSource {
 
     final readIds = localStorage.getReadIds();
     return items
-        .map((item) => item.copyWith(isRead: item.isRead || readIds.contains(item.id)))
+        .map(
+          (item) =>
+              item.copyWith(isRead: item.isRead || readIds.contains(item.id)),
+        )
         .toList();
   }
 
