@@ -1,26 +1,23 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:notice_101/app/helper/notice_local_storage.dart';
 import 'package:notice_101/features/notices/data/models/notice_model.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 
 class MockNoticeDataSource {
-  MockNoticeDataSource({required this.preferences});
+  MockNoticeDataSource({required this.localStorage});
 
-  final SharedPreferences preferences;
+  final NoticeLocalStorage localStorage;
   bool _failLoad = false;
   bool _failSave = false;
   bool _emptyNextLoad = false;
-
-  static const _readIdsKey = 'notice_read_ids';
 
   void failNextLoad() => _failLoad = true;
   void failNextSave() => _failSave = true;
   void returnEmptyList() => _emptyNextLoad = true;
 
   Future<List<NoticeModel>> fetchNotices() async {
-    // Five seconds keeps the skeleton state visible for assessment verification.
     await Future<void>.delayed(const Duration(seconds: 5));
 
     if (_failLoad) {
@@ -38,7 +35,7 @@ class MockNoticeDataSource {
         .map((item) => NoticeModel.fromJson(item as Map<String, dynamic>))
         .toList();
 
-    final readIds = preferences.getStringList(_readIdsKey) ?? [];
+    final readIds = localStorage.getReadIds();
     return items
         .map((item) => item.copyWith(isRead: item.isRead || readIds.contains(item.id)))
         .toList();
@@ -50,9 +47,7 @@ class MockNoticeDataSource {
       _failSave = false;
       throw Exception('Mock save failure');
     }
-    final ids = preferences.getStringList(_readIdsKey) ?? [];
-    if (!ids.contains(id)) ids.add(id);
-    await preferences.setStringList(_readIdsKey, ids);
+    await localStorage.addReadId(id);
   }
 
   Future<void> saveAllRead(List<String> idsToRead) async {
@@ -61,10 +56,6 @@ class MockNoticeDataSource {
       _failSave = false;
       throw Exception('Mock save failure');
     }
-    final ids = preferences.getStringList(_readIdsKey) ?? [];
-    for (final id in idsToRead) {
-      if (!ids.contains(id)) ids.add(id);
-    }
-    await preferences.setStringList(_readIdsKey, ids);
+    await localStorage.addAllReadIds(idsToRead);
   }
 }
