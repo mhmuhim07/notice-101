@@ -25,6 +25,7 @@ class NoticesScreen extends ConsumerStatefulWidget {
 class _NoticesScreenState extends ConsumerState<NoticesScreen> {
   NoticeFilter _filter = NoticeFilter.all;
   String? _expandedId;
+  String? _savingId;
 
   @override
   Widget build(BuildContext context) {
@@ -78,8 +79,8 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     itemBuilder: (_, _) => const NoticeSkeleton(),
                   ),
-                  success: (notices, _, isSaving) =>
-                      _buildNoticeList(notices, isSaving),
+                  success: (notices, _, _) =>
+                      _buildNoticeList(notices),
                   empty: () => EmptyScreen(
                     icon: Icons.campaign_outlined,
                     title: 'empty.title'.tr(),
@@ -155,10 +156,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
     );
   }
 
-  Widget _buildNoticeList(
-      List<Notice> notices,
-      bool isSaving,
-      ) {
+  Widget _buildNoticeList(List<Notice> notices) {
     final filtered = notices.where((notice) {
       switch (_filter) {
         case NoticeFilter.all:
@@ -205,27 +203,26 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
         return NoticeCard(
           notice: notice,
           expanded: _expandedId == notice.id,
-          saving: isSaving,
-          onTap: () => _toggleNotice(notice, isSaving),
+          saving: _savingId == notice.id,
+          onTap: () => _toggleNotice(notice),
         );
       },
     );
   }
 
-  Future<void> _toggleNotice(
-      Notice notice,
-      bool isSaving,
-      ) async {
+  Future<void> _toggleNotice(Notice notice) async {
     setState(() {
-      _expandedId =
-      _expandedId == notice.id ? null : notice.id;
+      _expandedId = _expandedId == notice.id ? null : notice.id;
     });
 
-    if (notice.isRead || isSaving) return;
+    if (notice.isRead || _savingId != null) return;
 
-    await ref
-        .read(noticeProvider.notifier)
-        .markAsRead(notice.id);
+    setState(() => _savingId = notice.id);
+    try {
+      await ref.read(noticeProvider.notifier).markAsRead(notice.id);
+    } finally {
+      if (mounted) setState(() => _savingId = null);
+    }
   }
 
   Future<void> _markAllRead() async {
