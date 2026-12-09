@@ -41,7 +41,7 @@ final class NoticeNotifierProvider
   }
 }
 
-String _$noticeNotifierHash() => r'688c62f160d5fa988f6e078e6c29bee9f00e4c2e';
+String _$noticeNotifierHash() => r'41430a38cc2dcbeea9666a6ef4465b149b986264';
 
 abstract class _$NoticeNotifier extends $Notifier<NoticeUiState> {
   NoticeUiState build();

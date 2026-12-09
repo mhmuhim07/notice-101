@@ -129,13 +129,13 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Notice> notices,  int unreadCount,  bool isSaving)?  success,TResult Function()?  empty,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Notice> notices,  int unreadCount,  bool isMarkingAll,  NoticeSaveFailure? saveFailure)?  success,TResult Function()?  empty,TResult Function()?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Loading() when loading != null:
 return loading();case _Success() when success != null:
-return success(_that.notices,_that.unreadCount,_that.isSaving);case _Empty() when empty != null:
+return success(_that.notices,_that.unreadCount,_that.isMarkingAll,_that.saveFailure);case _Empty() when empty != null:
 return empty();case _Error() when error != null:
-return error(_that.message);case _:
+return error();case _:
   return orElse();
 
 }
@@ -153,13 +153,13 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Notice> notices,  int unreadCount,  bool isSaving)  success,required TResult Function()  empty,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Notice> notices,  int unreadCount,  bool isMarkingAll,  NoticeSaveFailure? saveFailure)  success,required TResult Function()  empty,required TResult Function()  error,}) {final _that = this;
 switch (_that) {
 case _Loading():
 return loading();case _Success():
-return success(_that.notices,_that.unreadCount,_that.isSaving);case _Empty():
+return success(_that.notices,_that.unreadCount,_that.isMarkingAll,_that.saveFailure);case _Empty():
 return empty();case _Error():
-return error(_that.message);case _:
+return error();case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -176,13 +176,13 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Notice> notices,  int unreadCount,  bool isSaving)?  success,TResult? Function()?  empty,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Notice> notices,  int unreadCount,  bool isMarkingAll,  NoticeSaveFailure? saveFailure)?  success,TResult? Function()?  empty,TResult? Function()?  error,}) {final _that = this;
 switch (_that) {
 case _Loading() when loading != null:
 return loading();case _Success() when success != null:
-return success(_that.notices,_that.unreadCount,_that.isSaving);case _Empty() when empty != null:
+return success(_that.notices,_that.unreadCount,_that.isMarkingAll,_that.saveFailure);case _Empty() when empty != null:
 return empty();case _Error() when error != null:
-return error(_that.message);case _:
+return error();case _:
   return null;
 
 }
@@ -226,7 +226,7 @@ String toString() {
 
 
 class _Success implements NoticeUiState {
-  const _Success({required  List<Notice> notices, required this.unreadCount, required this.isSaving}): _notices = notices;
+  const _Success({required  List<Notice> notices, required this.unreadCount, this.isMarkingAll = false, this.saveFailure}): _notices = notices;
   
 
  final  List<Notice> _notices;
@@ -237,7 +237,8 @@ class _Success implements NoticeUiState {
 }
 
  final  int unreadCount;
- final  bool isSaving;
+@JsonKey() final  bool isMarkingAll;
+ final  NoticeSaveFailure? saveFailure;
 
 /// Create a copy of NoticeUiState
 /// with the given fields replaced by the non-null parameter values.
@@ -249,18 +250,18 @@ _$SuccessCopyWith<_Success> get copyWith => __$SuccessCopyWithImpl<_Success>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Success&&const DeepCollectionEquality().equals(other.notices, _notices)&&(identical(other.unreadCount, unreadCount) || other.unreadCount == unreadCount)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Success&&const DeepCollectionEquality().equals(other.notices, _notices)&&(identical(other.unreadCount, unreadCount) || other.unreadCount == unreadCount)&&(identical(other.isMarkingAll, isMarkingAll) || other.isMarkingAll == isMarkingAll)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_notices),unreadCount,isSaving);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_notices),unreadCount,isMarkingAll,saveFailure);
 }
 
 @override
 String toString() {
-    return 'NoticeUiState.success(notices: $notices, unreadCount: $unreadCount, isSaving: $isSaving)';
+    return 'NoticeUiState.success(notices: $notices, unreadCount: $unreadCount, isMarkingAll: $isMarkingAll, saveFailure: $saveFailure)';
 }
 
 
@@ -271,7 +272,7 @@ abstract mixin class _$SuccessCopyWith<$Res> implements $NoticeUiStateCopyWith<$
   factory _$SuccessCopyWith(_Success value, $Res Function(_Success) _then) = __$SuccessCopyWithImpl;
 @useResult
 $Res call({
- List<Notice> notices, int unreadCount, bool isSaving
+ List<Notice> notices, int unreadCount, bool isMarkingAll, NoticeSaveFailure? saveFailure
 });
 
 
@@ -288,12 +289,13 @@ class __$SuccessCopyWithImpl<$Res>
 
 /// Create a copy of NoticeUiState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? notices = null,Object? unreadCount = null,Object? isSaving = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? notices = null,Object? unreadCount = null,Object? isMarkingAll = null,Object? saveFailure = freezed,}) {
   return _then(_Success(
 notices: null == notices ? _self._notices : notices // ignore: cast_nullable_to_non_nullable
 as List<Notice>,unreadCount: null == unreadCount ? _self.unreadCount : unreadCount // ignore: cast_nullable_to_non_nullable
-as int,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
-as bool,
+as int,isMarkingAll: null == isMarkingAll ? _self.isMarkingAll : isMarkingAll // ignore: cast_nullable_to_non_nullable
+as bool,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
+as NoticeSaveFailure?,
   ));
 }
 
@@ -336,68 +338,32 @@ String toString() {
 
 
 class _Error implements NoticeUiState {
-  const _Error(this.message);
+  const _Error();
   
 
- final  String message;
 
-/// Create a copy of NoticeUiState
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$ErrorCopyWith<_Error> get copyWith => __$ErrorCopyWithImpl<_Error>(this, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error);
 }
 
 
 @override
-int get hashCode {
-    return Object.hash(runtimeType,message);
-}
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'NoticeUiState.error(message: $message)';
+    return 'NoticeUiState.error()';
 }
 
 
 }
 
-/// @nodoc
-abstract mixin class _$ErrorCopyWith<$Res> implements $NoticeUiStateCopyWith<$Res> {
-  factory _$ErrorCopyWith(_Error value, $Res Function(_Error) _then) = __$ErrorCopyWithImpl;
-@useResult
-$Res call({
- String message
-});
 
 
-
-
-}
-/// @nodoc
-class __$ErrorCopyWithImpl<$Res>
-    implements _$ErrorCopyWith<$Res> {
-  __$ErrorCopyWithImpl(this._self, this._then);
-
-  final _Error _self;
-  final $Res Function(_Error) _then;
-
-/// Create a copy of NoticeUiState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
-  return _then(_Error(
-null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
 
 // dart format on

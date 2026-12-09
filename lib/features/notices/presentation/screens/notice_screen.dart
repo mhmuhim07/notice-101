@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:notice_101/app/theme/app_colors.dart';
 import 'package:notice_101/app/theme/app_spacing.dart';
@@ -13,6 +14,8 @@ import 'package:notice_101/features/notices/presentation/widgets/notice_skeleton
 
 enum NoticeFilter { all, unread, exams, classes, general }
 
+enum _DebugAction { failNextLoad, failNextSave, emptyNextLoad }
+
 class NoticesScreen extends ConsumerStatefulWidget {
   const NoticesScreen({super.key});
 
@@ -23,19 +26,32 @@ class NoticesScreen extends ConsumerStatefulWidget {
 class _NoticesScreenState extends ConsumerState<NoticesScreen> {
   NoticeFilter _filter = NoticeFilter.all;
   String? _expandedId;
-  String? _savingId;
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<NoticeSaveFailure?>(
+      noticeProvider.select(
+        (state) => state.maybeWhen(
+          success: (_, _, _, failure) => failure,
+          orElse: () => null,
+        ),
+      ),
+      (_, failure) {
+        if (failure == null) return;
+        ref.read(noticeProvider.notifier).clearSaveFailure();
+        _showSaveErrorSnackBar(failure);
+      },
+    );
+
     final uiState = ref.watch(noticeProvider);
 
     final unreadCount = uiState.maybeWhen(
-      success: (_, count, _) => count,
+      success: (_, count, _, _) => count,
       orElse: () => 0,
     );
 
-    final isSaving = uiState.maybeWhen(
-      success: (_, _, saving) => saving,
+    final isMarkingAll = uiState.maybeWhen(
+      success: (_, _, markingAll, _) => markingAll,
       orElse: () => false,
     );
 
@@ -48,7 +64,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
         actions: [
           if (unreadCount > 0)
             TextButton(
-              onPressed: isSaving ? null : _markAllRead,
+              onPressed: isMarkingAll ? null : _markAllRead,
               child: Text('notices.markAllRead'.tr()),
             ),
           IconButton(
@@ -56,6 +72,26 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
             onPressed: _switchLanguage,
             icon: const Icon(Icons.translate_rounded),
           ),
+          if (kDebugMode)
+            PopupMenuButton<_DebugAction>(
+              tooltip: 'debug.title'.tr(),
+              icon: const Icon(Icons.bug_report_outlined),
+              onSelected: _onDebugAction,
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: _DebugAction.failNextLoad,
+                  child: Text('debug.failNextLoad'.tr()),
+                ),
+                PopupMenuItem(
+                  value: _DebugAction.failNextSave,
+                  child: Text('debug.failNextSave'.tr()),
+                ),
+                PopupMenuItem(
+                  value: _DebugAction.emptyNextLoad,
+                  child: Text('debug.emptyList'.tr()),
+                ),
+              ],
+            ),
           const SizedBox(width: AppSpacing.sm),
         ],
       ),
@@ -76,15 +112,15 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                         const SizedBox(height: AppSpacing.sm),
                     itemBuilder: (_, _) => const NoticeSkeleton(),
                   ),
-                  success: (notices, _, _) => _buildNoticeList(notices),
+                  success: (notices, _, _, _) => _buildNoticeList(notices),
                   empty: () => EmptyScreen(
                     icon: Icons.campaign_outlined,
                     title: 'empty.title'.tr(),
                     body: 'empty.body'.tr(),
                   ),
-                  error: (message) => ErrorScreen(
+                  error: () => ErrorScreen(
                     title: 'error.title'.tr(),
-                    body: message.isNotEmpty ? message : 'error.body'.tr(),
+                    body: 'error.body'.tr(),
                     actionLabel: 'error.retry'.tr(),
                     onAction: () =>
                         ref.read(noticeProvider.notifier).fetchNotices(),
@@ -194,29 +230,69 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
         return NoticeCard(
           notice: notice,
           expanded: _expandedId == notice.id,
-          saving: _savingId == notice.id,
           onTap: () => _toggleNotice(notice),
         );
       },
     );
   }
 
-  Future<void> _toggleNotice(Notice notice) async {
+  void _toggleNotice(Notice notice) {
     setState(() {
       _expandedId = _expandedId == notice.id ? null : notice.id;
     });
 
-    if (notice.isRead || _savingId != null) return;
-
-    setState(() => _savingId = notice.id);
-    try {
-      await ref.read(noticeProvider.notifier).markAsRead(notice.id);
-    } finally {
-      if (mounted) setState(() => _savingId = null);
+    if (!notice.isRead) {
+      ref.read(noticeProvider.notifier).markAsRead(notice.id);
     }
   }
 
   Future<void> _markAllRead() async {
     await ref.read(noticeProvider.notifier).markAllAsRead();
+  }
+
+  void _onDebugAction(_DebugAction action) {
+    final notifier = ref.read(noticeProvider.notifier);
+    switch (action) {
+      case _DebugAction.failNextLoad:
+        notifier.failNextLoad();
+      case _DebugAction.failNextSave:
+        notifier.failNextSave();
+      case _DebugAction.emptyNextLoad:
+        notifier.returnEmptyList();
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('debug.done'.tr())));
+  }
+
+  void _showSaveErrorSnackBar(NoticeSaveFailure failure) {
+    final (messageKey, onRetry) = switch (failure) {
+      MarkReadFailed(:final noticeId) => (
+        'save.markFailed',
+        () {
+          if (mounted) {
+            ref.read(noticeProvider.notifier).markAsRead(noticeId);
+          }
+        },
+      ),
+      MarkAllReadFailed() => (
+        'save.markAllFailed',
+        () {
+          if (mounted) {
+            ref.read(noticeProvider.notifier).markAllAsRead();
+          }
+        },
+      ),
+    };
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(messageKey.tr()),
+          action: SnackBarAction(label: 'save.retry'.tr(), onPressed: onRetry),
+        ),
+      );
   }
 }

@@ -6,24 +6,21 @@ class NoticeRepositoryImpl implements NoticeRepository {
   NoticeRepositoryImpl({required this.dataSource});
 
   final MockNoticeDataSource dataSource;
-  List<Notice> _cachedNotices = [];
 
   @override
   Future<List<Notice>> getNotices() async {
-    _cachedNotices = (await dataSource.fetchNotices())
+    return (await dataSource.fetchNotices())
         .map((model) => model.toEntity())
         .toList();
-    return _cachedNotices;
   }
 
   @override
   Future<void> markRead(String id) => dataSource.saveRead(id);
 
   @override
-  Future<void> markAllRead() async {
-    await dataSource.saveAllRead(
-      _cachedNotices.map((notice) => notice.id).toList(),
-    );
+  Future<void> markAllRead(List<String> unreadIds) async {
+    if (unreadIds.isEmpty) return;
+    await dataSource.saveAllRead(unreadIds);
   }
 
   @override

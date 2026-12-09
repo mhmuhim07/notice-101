@@ -36,9 +36,4 @@ class NoticeLocalStorage {
       await preferences.setStringList(_readIdsKey, ids);
     }
   }
-
-  /// Clear read history on logout or reset.
-  Future<void> clearReadIds() async {
-    await preferences.remove(_readIdsKey);
-  }
 }

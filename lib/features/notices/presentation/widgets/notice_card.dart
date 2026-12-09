@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:notice_101/app/helper/open_link.dart';
 import 'package:notice_101/app/theme/app_colors.dart';
 
@@ -10,14 +10,12 @@ class NoticeCard extends StatelessWidget {
   const NoticeCard({
     required this.notice,
     required this.expanded,
-    required this.saving,
     required this.onTap,
     super.key,
   });
 
   final Notice notice;
   final bool expanded;
-  final bool saving;
   final VoidCallback onTap;
 
   @override
@@ -31,7 +29,7 @@ class NoticeCard extends StatelessWidget {
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: saving ? null : onTap,
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -78,13 +76,7 @@ class NoticeCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (saving)
-                    const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  else if (!notice.isRead)
+                  if (!notice.isRead)
                     Text(
                       'New',
                       style: theme.textTheme.labelMedium?.copyWith(
