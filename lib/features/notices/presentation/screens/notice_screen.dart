@@ -1,14 +1,17 @@
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:notice_101/app/theme/app_colors.dart';
+import 'package:notice_101/app/theme/app_spacing.dart';
+import 'package:notice_101/features/notices/domain/entities/notice.dart';
+import 'package:notice_101/features/notices/presentation/providers/notice_notifier.dart';
+import 'package:notice_101/features/notices/presentation/providers/notice_ui_state.dart';
+import 'package:notice_101/features/notices/presentation/widgets/empty_screen.dart';
+import 'package:notice_101/features/notices/presentation/widgets/error_screen.dart';
+import 'package:notice_101/features/notices/presentation/widgets/notice_card.dart';
+import 'package:notice_101/features/notices/presentation/widgets/notice_skeleton.dart';
 
-import '../../../../app/theme/app_spacing.dart';
-import '../../domain/entities/notice.dart';
-import '../providers/notice_notifier.dart';
-import '../providers/notice_ui_state.dart';
-import '../widgets/notice_card.dart';
-import '../widgets/notice_skeleton.dart';
+
 
 enum NoticeFilter { all, unread, exams, classes, general }
 
@@ -28,12 +31,12 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
     final uiState = ref.watch(noticeProvider);
 
     final unreadCount = uiState.maybeWhen(
-      success: (_, count, __) => count,
+      success: (_, count, _) => count,
       orElse: () => 0,
     );
 
     final isSaving = uiState.maybeWhen(
-      success: (_, __, saving) => saving,
+      success: (_, _, saving) => saving,
       orElse: () => false,
     );
 
@@ -71,19 +74,18 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(AppSpacing.md),
                     itemCount: 5,
-                    separatorBuilder: (_, __) =>
+                    separatorBuilder: (_, _) =>
                     const SizedBox(height: AppSpacing.sm),
-                    itemBuilder: (_, __) => const NoticeSkeleton(),
+                    itemBuilder: (_, _) => const NoticeSkeleton(),
                   ),
                   success: (notices, _, isSaving) =>
                       _buildNoticeList(notices, isSaving),
-                  empty: () => _MessageState(
+                  empty: () => EmptyScreen(
                     icon: Icons.campaign_outlined,
                     title: 'empty.title'.tr(),
                     body: 'empty.body'.tr(),
                   ),
-                  error: (message) => _MessageState(
-                    icon: Icons.warning_amber_rounded,
+                  error: (message) => ErrorScreen(
                     title: 'error.title'.tr(),
                     body: message.isNotEmpty
                         ? message
@@ -118,7 +120,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
       (NoticeFilter.classes, 'filters.classes'.tr()),
       (NoticeFilter.general, 'filters.general'.tr()),
     ];
-
+    bool isSelected (filter)=> _filter == filter;
     return SizedBox(
       height: 58,
       child: ListView.separated(
@@ -128,14 +130,22 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
         ),
         scrollDirection: Axis.horizontal,
         itemCount: filters.length,
-        separatorBuilder: (_, __) =>
+        separatorBuilder: (_,_) =>
         const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
           final (filter, label) = filters[index];
 
           return ChoiceChip(
             label: Text(label),
+            labelStyle: TextStyle(
+              color: isSelected(filter) ? Colors.white : Colors.grey
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20)
+            ),
+            showCheckmark: false,
             selected: _filter == filter,
+            selectedColor: AppColors.primary,
             onSelected: (_) {
               setState(() => _filter = filter);
             },
@@ -167,7 +177,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
     if (filtered.isEmpty) {
       final unreadOnly = _filter == NoticeFilter.unread;
 
-      return _MessageState(
+      return EmptyScreen(
         icon: Icons.done_all_rounded,
         title: unreadOnly
             ? 'empty.caughtUpTitle'.tr()
@@ -187,7 +197,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
         AppSpacing.xl,
       ),
       itemCount: filtered.length,
-      separatorBuilder: (_, __) =>
+      separatorBuilder: (_, _) =>
       const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, index) {
         final notice = filtered[index];
@@ -222,78 +232,5 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
     await ref
         .read(noticeProvider.notifier)
         .markAllAsRead();
-  }
-}
-
-class _MessageState extends StatelessWidget {
-  const _MessageState({
-    required this.icon,
-    required this.title,
-    required this.body,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final IconData icon;
-  final String title;
-  final String body;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      children: [
-        SizedBox(
-          height: MediaQuery.sizeOf(context).height * 0.55,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircleAvatar(
-                    radius: 34,
-                    backgroundColor: scheme.primaryContainer,
-                    child: Icon(
-                      icon,
-                      size: 32,
-                      color: scheme.onPrimaryContainer,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    body,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (onAction != null) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    FilledButton(
-                      onPressed: onAction,
-                      child: Text(actionLabel!),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }

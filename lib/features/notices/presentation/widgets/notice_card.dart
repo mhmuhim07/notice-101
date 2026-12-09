@@ -1,5 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:notice_101/app/helper/open_link.dart';
+import 'package:notice_101/app/theme/app_colors.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../domain/entities/notice.dart';
@@ -38,10 +40,17 @@ class NoticeCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
-                    backgroundColor: theme.colorScheme.primaryContainer,
-                    foregroundColor: theme.colorScheme.onPrimaryContainer,
-                    child: Icon(_iconFor(notice.category)),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.softPrimary,
+                    ),
+                    child: Icon(
+                      _iconFor(notice.category),
+                      color: AppColors.primary,
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -50,15 +59,15 @@ class NoticeCard extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: notice.isRead ? FontWeight.w500 : FontWeight.w700,
-                            color: notice.isRead ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.onSurface,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: notice.isRead ? FontWeight.w700 : FontWeight.w700,
+                            color: notice.isRead ? AppColors.titleColor : AppColors.titleColor2,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           '${notice.publishedAt.substring(0, 5)} · $category',
-                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.subTitle),
                         ),
                       ],
                     ),
@@ -67,9 +76,9 @@ class NoticeCard extends StatelessWidget {
                     const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   else if (!notice.isRead)
                     Text(
-                      'notices.new'.tr(),
+                      'New',
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.primary,
+                        color: AppColors.primary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -79,13 +88,18 @@ class NoticeCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 Divider(color: theme.colorScheme.outlineVariant),
                 const SizedBox(height: AppSpacing.sm),
-                Text(body, style: theme.textTheme.bodyMedium),
+                Text(body, style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.bodyColor
+                )),
                 if (notice.link != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  Chip(
-                    avatar: const Icon(Icons.attach_file, size: 16),
-                    label: Text('notices.attachment'.tr()),
-                    visualDensity: VisualDensity.compact,
+                  GestureDetector(
+                    onTap: ()=> openLink(notice.link),
+                    child: Chip(
+                      avatar: const Icon(Icons.attach_file, size: 16,color: AppColors.primary,),
+                      label: Text('notices.attachment'.tr()),
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ),
                 ],
               ],
