@@ -45,8 +45,5 @@
     "failNextSave": "Fail next save",
     "emptyList": "Return an empty list",
     "done": "Done"
-  },
-  "common": {
-    "loading": "Loading"
   }
 }

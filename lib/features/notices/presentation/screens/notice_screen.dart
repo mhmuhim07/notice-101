@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:notice_101/app/theme/app_colors.dart';
 import 'package:notice_101/app/theme/app_spacing.dart';
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/presentation/providers/notice_notifier.dart';
@@ -143,6 +142,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
   }
 
   Widget _buildFilters(int unreadCount) {
+    final colorScheme = Theme.of(context).colorScheme;
     final filters = [
       (NoticeFilter.all, 'filters.all'.tr()),
       (NoticeFilter.unread, '${'filters.unread'.tr()} ($unreadCount)'),
@@ -150,31 +150,31 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
       (NoticeFilter.classes, 'filters.classes'.tr()),
       (NoticeFilter.general, 'filters.general'.tr()),
     ];
-    bool isSelected(filter) => _filter == filter;
+    bool isSelected(NoticeFilter filter) => _filter == filter;
     return SizedBox(
-      height: 58,
+      height: AppSpacing.filterBarHeight,
       child: ListView.separated(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
+        padding: AppSpacing.filterBarPadding,
         scrollDirection: Axis.horizontal,
         itemCount: filters.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
           final (filter, label) = filters[index];
+          final selected = isSelected(filter);
 
           return ChoiceChip(
             label: Text(label),
             labelStyle: TextStyle(
-              color: isSelected(filter) ? Colors.white : Colors.grey,
+              color: selected
+                  ? colorScheme.onPrimary
+                  : colorScheme.onSurfaceVariant,
             ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
             ),
             showCheckmark: false,
-            selected: _filter == filter,
-            selectedColor: AppColors.primary,
+            selected: selected,
+            selectedColor: colorScheme.primary,
             onSelected: (_) {
               setState(() => _filter = filter);
             },
@@ -216,12 +216,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
 
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
-        AppSpacing.xl,
-      ),
+      padding: AppSpacing.noticeListPadding,
       itemCount: filtered.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, index) {

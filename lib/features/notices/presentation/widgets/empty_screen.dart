@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:notice_101/app/theme/app_colors.dart';
 import 'package:notice_101/app/theme/app_spacing.dart';
+import 'package:notice_101/app/theme/app_theme.dart';
 
 class EmptyScreen extends StatelessWidget {
   const EmptyScreen({
@@ -15,11 +15,21 @@ class EmptyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final noticeTheme =
+        theme.extension<NoticeThemeExtension>() ??
+        (theme.brightness == Brightness.light
+            ? NoticeThemeExtension.light
+            : NoticeThemeExtension.dark);
+
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         SizedBox(
-          height: MediaQuery.sizeOf(context).height * 0.55,
+          height:
+              MediaQuery.sizeOf(context).height *
+              AppSpacing.statePlaceholderHeightFactor,
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
@@ -27,22 +37,27 @@ class EmptyScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   CircleAvatar(
-                    radius: 50,
-                    backgroundColor: AppColors.primary.withAlpha(20),
-                    child: Icon(icon, size: 35, color: AppColors.greyColor),
+                    radius: AppSpacing.stateAvatarRadius,
+                    backgroundColor: noticeTheme.emptyBadgeBackground,
+                    child: Icon(
+                      icon,
+                      size: AppSpacing.stateAvatarIconSize,
+                      color: colorScheme.primary,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: theme.textTheme.titleMedium,
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     body,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: AppColors.subTitle),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),

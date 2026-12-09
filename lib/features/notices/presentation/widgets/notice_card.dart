@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:notice_101/app/helper/open_link.dart';
-import 'package:notice_101/app/theme/app_colors.dart';
+import 'package:notice_101/app/theme/app_spacing.dart';
+import 'package:notice_101/app/theme/app_theme.dart';
 
-import '../../../../app/theme/app_spacing.dart';
 import '../../domain/entities/notice.dart';
 
 class NoticeCard extends StatelessWidget {
@@ -21,98 +21,111 @@ class NoticeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final noticeTheme =
+        theme.extension<NoticeThemeExtension>() ??
+        (theme.brightness == Brightness.light
+            ? NoticeThemeExtension.light
+            : NoticeThemeExtension.dark);
     final isBangla = context.locale.languageCode == 'bn';
     final title = isBangla ? notice.titleBn : notice.titleEn;
     final body = isBangla ? notice.bodyBn : notice.bodyEn;
     final category = 'category.${notice.category}'.tr();
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: AppColors.softPrimary,
-                    ),
-                    child: Icon(
-                      _iconFor(notice.category),
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: notice.isRead
-                                ? FontWeight.w700
-                                : FontWeight.w700,
-                            color: notice.isRead
-                                ? AppColors.titleColor
-                                : AppColors.titleColor2,
-                          ),
+    return Opacity(
+      opacity: notice.isRead ? noticeTheme.readOpacity : 1.0,
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          onTap: onTap,
+          child: Padding(
+            padding: AppSpacing.cardPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: AppSpacing.noticeIconBoxSize,
+                      height: AppSpacing.noticeIconBoxSize,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusMd,
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          '${notice.publishedAt.substring(0, 5)} · $category',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.subTitle,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (!notice.isRead)
-                    Text(
-                      'New',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
+                        color: noticeTheme.iconContainer,
+                      ),
+                      child: Icon(
+                        _iconFor(notice.category),
+                        color: colorScheme.primary,
                       ),
                     ),
-                ],
-              ),
-              if (expanded) ...[
-                const SizedBox(height: AppSpacing.md),
-                Divider(color: theme.colorScheme.outlineVariant),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  body,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.bodyColor,
-                  ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: notice.isRead
+                                  ? FontWeight.w400
+                                  : FontWeight.w700,
+                              color: notice.isRead
+                                  ? colorScheme.onSurfaceVariant
+                                  : colorScheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            '${notice.publishedAt.substring(0, 5)} · $category',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (!notice.isRead)
+                      Text(
+                        'notices.new'.tr(),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                  ],
                 ),
-                if (notice.link != null) ...[
+                if (expanded) ...[
                   const SizedBox(height: AppSpacing.md),
-                  GestureDetector(
-                    onTap: () => openLink(notice.link),
-                    child: Chip(
-                      avatar: const Icon(
-                        Icons.attach_file,
-                        size: 16,
-                        color: AppColors.primary,
-                      ),
-                      label: Text('notices.attachment'.tr()),
-                      visualDensity: VisualDensity.compact,
+                  Divider(color: colorScheme.outlineVariant),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    body,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: notice.isRead
+                          ? colorScheme.onSurfaceVariant
+                          : colorScheme.onSurface,
                     ),
                   ),
+                  if (notice.link != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    GestureDetector(
+                      onTap: () => openLink(notice.link),
+                      child: Chip(
+                        avatar: Icon(
+                          Icons.attach_file,
+                          size: AppSpacing.attachmentIconSize,
+                          color: colorScheme.primary,
+                        ),
+                        label: Text('notices.attachment'.tr()),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ],
                 ],
               ],
-            ],
+            ),
           ),
         ),
       ),

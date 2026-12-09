@@ -10,15 +10,15 @@ class NoticeSkeleton extends StatelessWidget {
     final base = Theme.of(context).colorScheme.surfaceContainerHighest;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: AppSpacing.cardPadding,
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: AppSpacing.skeletonAvatarSize,
+              height: AppSpacing.skeletonAvatarSize,
               decoration: BoxDecoration(
                 color: base,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
               ),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -27,20 +27,20 @@ class NoticeSkeleton extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    height: 13,
+                    height: AppSpacing.skeletonTitleHeight,
                     width: double.infinity,
                     decoration: BoxDecoration(
                       color: base,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Container(
-                    height: 10,
-                    width: 130,
+                    height: AppSpacing.skeletonSubtitleHeight,
+                    width: AppSpacing.skeletonSubtitleWidth,
                     decoration: BoxDecoration(
                       color: base,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                     ),
                   ),
                 ],

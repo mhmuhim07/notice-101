@@ -10,7 +10,7 @@ class Notice101App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'Notice 101',
+      onGenerateTitle: (_) => 'app.title'.tr(),
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
