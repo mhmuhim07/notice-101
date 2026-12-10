@@ -15,7 +15,7 @@ Notice 101 is a single-screen Flutter notice board built for a take-home assessm
 
 ## Video Demo
 
-[Watch the demo video](https://codeforces.com/profile/mhmuhim)
+[Watch the demo video](https://drive.google.com/file/d/1LNgRf5SM8qhXORVPqnClO6QWAA8zKoqa/view?usp=sharing)
 ## How to run
 
 `pubspec.yaml` constrains the Dart SDK to `^3.14.2` (tested locally with Flutter `3.50.2` and Dart `3.14.2`).
